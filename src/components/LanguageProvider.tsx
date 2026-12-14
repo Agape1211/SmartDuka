@@ -135,20 +135,3 @@ export function LocalizedContent({ children }: { children: ReactNode }) {
   return <>{translateNode(children, isHydrated ? t : initialT)}</>;
 }
 
-export function LanguageSwitcher() {
-  const { locale, setLocale, t } = useLanguage();
-  return (
-    <label className="inline-flex items-center gap-2 text-sm font-medium" aria-label={t("Choose language")}>
-      <span className="sr-only">{t("Language")}</span>
-      <select
-        value={locale}
-        onChange={(event) => setLocale(event.target.value as Locale)}
-        className="rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand"
-        aria-label={t("Choose language")}
-      >
-        <option value="en">English</option>
-        <option value="sw">Kiswahili</option>
-      </select>
-    </label>
-  );
-}

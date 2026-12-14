@@ -5,7 +5,7 @@ import { getSession } from "@/lib/auth";
 import { appUrl, siteOrigin } from "@/lib/site-urls";
 import { MarketingFooter } from "@/components/MarketingLayout";
 import { BrandAvatar } from "@/components/BrandAvatar";
-import { LanguageSwitcher, LocalizedContent } from "@/components/LanguageProvider";
+import { LocalizedContent } from "@/components/LanguageProvider";
 
 export const dynamic = "force-dynamic";
 
@@ -83,7 +83,6 @@ export default async function Home() {
             <BrandAvatar /><span>DukaSmart</span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
-            <LanguageSwitcher />
             <Link href={appUrl("/login")} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:text-brand-dark">Sign in</Link>
             <Link href={appUrl("/signup")} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2">Sign up</Link>
           </div>
