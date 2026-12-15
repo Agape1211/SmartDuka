@@ -6,7 +6,24 @@ import { InstallAppButton } from "@/components/InstallAppButton";
 import { LocalizedContent, useLanguage } from "@/components/LanguageProvider";
 import { usePathname, useRouter } from "next/navigation";
 
-type NavItem = { href: string; label: string; ownerOnly?: boolean; icon?: string };
+type NavItem = { href: string; label: string; ownerOnly?: boolean; icon?: "settings" };
+
+function SettingsIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+    >
+      <path
+        d="M9.4 2.6a1.8 1.8 0 0 1 5.2 0l.6 1.5c.35.12.68.27 1 .45l1.5-.55a1.8 1.8 0 0 1 2.25 2.25l-.55 1.5c.18.32.33.65.45 1l1.59.6a1.8 1.8 0 0 1 0 5.2l-1.59.6c-.12.35-.27.68-.45 1l.55 1.5A1.8 1.8 0 0 1 17.7 21.3l-1.5-.55c-.32.18-.65.33-1 .45l-.6 1.59a1.8 1.8 0 0 1-5.2 0l-.6-1.59c-.35-.12-.68-.27-1-.45l-1.5.55A1.8 1.8 0 0 1 4.05 19l.55-1.5c-.18-.32-.33-.65-.45-1l-1.59-.6a1.8 1.8 0 0 1 0-5.2l1.59-.6c.12-.35.27-.68.45-1L4.05 7.6A1.8 1.8 0 0 1 6.3 5.35l1.5.55c.32-.18.65-.33 1-.45l.6-1.5Z"
+        fill="currentColor"
+      />
+      <circle cx="12" cy="12" r="5.1" fill="none" stroke="var(--icon-cutout, white)" strokeWidth="2.4" />
+    </svg>
+  );
+}
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", ownerOnly: true },
@@ -15,7 +32,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/purchases", label: "Purchases" },
   { href: "/debts", label: "Customer debts", ownerOnly: true },
   { href: "/reports", label: "Reports", ownerOnly: true },
-  { href: "/settings", label: "Settings", icon: "⚙" },
+  { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
 export function AppShell({
@@ -82,7 +99,7 @@ export function AppShell({
                   : "hover:bg-white/10 text-teal-50"
               }`}
             >
-              {item.icon && <span aria-hidden="true" className="mr-2">{item.icon}</span>}
+              {item.icon === "settings" && <SettingsIcon className="mr-2 inline-block h-4 w-4 align-[-0.125em]" />}
               {t(item.label)}
             </Link>
           ))}
@@ -119,7 +136,7 @@ export function AppShell({
                 : "text-slate-500"
             }`}
           >
-            {item.icon && <span aria-hidden="true" className="mr-1">{item.icon}</span>}
+            {item.icon === "settings" && <SettingsIcon className="mr-1 inline-block h-3.5 w-3.5 align-[-0.125em]" />}
             {t(item.label)}
           </Link>
         ))}
