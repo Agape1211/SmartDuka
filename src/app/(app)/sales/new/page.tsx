@@ -213,22 +213,6 @@ export default function NewSalePage() {
                   <span>Subtotal</span>
                   <span>TZS {formatTZS(subtotal)}</span>
                 </div>
-                <div className="flex justify-between items-center text-slate-500">
-                  <label htmlFor="discount" className="text-sm">Discount (TZS)</label>
-                  <input
-                    id="discount"
-                    type="number"
-                    min={0}
-                    max={subtotal}
-                    step="1"
-                    value={discountAmount || ""}
-                    onChange={(e) => {
-                      const next = Math.max(0, parseFloat(e.target.value) || 0);
-                      setDiscountAmount(Math.min(next, subtotal));
-                    }}
-                    className="w-28 rounded-lg border border-slate-300 px-2 py-1.5 text-right text-sm"
-                  />
-                </div>
                 {effectiveDiscount > 0 && (
                   <div className="flex justify-between text-emerald-700">
                     <span>Discount</span>
@@ -244,6 +228,29 @@ export default function NewSalePage() {
           </div>
 
           <div className="bg-white rounded-xl border border-slate-200 p-4 mt-4 space-y-3">
+            <div>
+              <label htmlFor="discount" className="block text-xs font-medium text-slate-600 mb-1">
+                Discount (TZS)
+              </label>
+              <input
+                id="discount"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                max={subtotal}
+                step="1"
+                value={discountAmount || ""}
+                placeholder="0"
+                onChange={(e) => {
+                  const next = Math.max(0, parseFloat(e.target.value) || 0);
+                  setDiscountAmount(Math.min(next, subtotal));
+                }}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+              {subtotal > 0 && (
+                <p className="mt-1 text-xs text-slate-400">Maximum: TZS {formatTZS(subtotal)}</p>
+              )}
+            </div>
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">
                 Payment status
