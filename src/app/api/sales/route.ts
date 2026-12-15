@@ -40,6 +40,7 @@ const saleSchema = z.object({
   paymentStatus: z.enum(["PAID", "CREDIT"]),
   customerName: z.string().trim().optional().nullable(),
   customerPhone: z.string().trim().optional().nullable(),
+  discountAmount: z.number().finite().nonnegative().optional().default(0),
   items: z
     .array(
       z.object({
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
-  const { paymentStatus, customerName, customerPhone, items } = parsed.data;
+  const { paymentStatus, customerName, customerPhone, discountAmount, items } = parsed.data;
 
   const client = await pool.connect();
   let createdSale: { id: string; total: number; createdAt: Date } | undefined;
@@ -102,9 +103,20 @@ export async function POST(req: NextRequest) {
       total += item.quantity * parseFloat(product.sell_price);
     }
 
+    if (discountAmount > total) {
+      await client.query("ROLLBACK");
+      return NextResponse.json(
+        { error: "Discount cannot be greater than the sale subtotal." },
+        { status: 400 }
+      );
+    }
+
+    const subtotal = total;
+    const finalTotal = Math.max(0, subtotal - discountAmount);
+
     const saleResult = await client.query(
-      `INSERT INTO sales (shop_id, recorded_by_id, payment_status, customer_name, customer_phone, total)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO sales (shop_id, recorded_by_id, payment_status, customer_name, customer_phone, subtotal, discount_amount, total)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING id, created_at`,
       [
         session.shopId,
@@ -112,7 +124,9 @@ export async function POST(req: NextRequest) {
         paymentStatus,
         customerName || null,
         customerPhone || null,
-        total,
+        subtotal,
+        discountAmount,
+        finalTotal,
       ]
     );
     const saleId = saleResult.rows[0].id;
@@ -131,7 +145,7 @@ export async function POST(req: NextRequest) {
     }
 
     await client.query("COMMIT");
-    createdSale = { id: saleId, total, createdAt: saleResult.rows[0].created_at };
+    createdSale = { id: saleId, total: finalTotal, createdAt: saleResult.rows[0].created_at };
   } catch (err) {
     await client.query("ROLLBACK");
     throw err;

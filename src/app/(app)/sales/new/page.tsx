@@ -22,6 +22,7 @@ export default function NewSalePage() {
   const [paymentStatus, setPaymentStatus] = useState<"PAID" | "CREDIT">("PAID");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [discountAmount, setDiscountAmount] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [receiptSaleId, setReceiptSaleId] = useState<string | null>(null);
@@ -78,10 +79,12 @@ export default function NewSalePage() {
     setCart((prev) => prev.filter((l) => l.productId !== productId));
   }
 
-  const total = useMemo(
+  const subtotal = useMemo(
     () => cart.reduce((sum, l) => sum + l.price * l.qty, 0),
     [cart]
   );
+  const effectiveDiscount = Math.min(discountAmount, subtotal);
+  const total = Math.max(0, subtotal - effectiveDiscount);
 
   async function handleSubmit() {
     if (cart.length === 0) {
@@ -100,6 +103,7 @@ export default function NewSalePage() {
         paymentStatus,
         customerName: customerName || null,
         customerPhone: customerPhone || null,
+        discountAmount: effectiveDiscount,
         items: cart.map((l) => ({ productId: l.productId, quantity: l.qty })),
       }),
     });
@@ -117,6 +121,7 @@ export default function NewSalePage() {
     setCart([]);
     setCustomerName("");
     setCustomerPhone("");
+    setDiscountAmount(0);
     setPaymentStatus("PAID");
     setSubmitting(false);
     // refresh product list so stock reflects the sale
@@ -203,9 +208,37 @@ export default function NewSalePage() {
             </div>
 
             {cart.length > 0 && (
-              <div className="border-t border-slate-100 mt-4 pt-4 flex justify-between text-sm font-bold text-slate-800">
-                <span>Total</span>
-                <span>TZS {formatTZS(total)}</span>
+              <div className="border-t border-slate-100 mt-4 pt-4 space-y-2 text-sm">
+                <div className="flex justify-between text-slate-500">
+                  <span>Subtotal</span>
+                  <span>TZS {formatTZS(subtotal)}</span>
+                </div>
+                <div className="flex justify-between items-center text-slate-500">
+                  <label htmlFor="discount" className="text-sm">Discount (TZS)</label>
+                  <input
+                    id="discount"
+                    type="number"
+                    min={0}
+                    max={subtotal}
+                    step="1"
+                    value={discountAmount || ""}
+                    onChange={(e) => {
+                      const next = Math.max(0, parseFloat(e.target.value) || 0);
+                      setDiscountAmount(Math.min(next, subtotal));
+                    }}
+                    className="w-28 rounded-lg border border-slate-300 px-2 py-1.5 text-right text-sm"
+                  />
+                </div>
+                {effectiveDiscount > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>Discount</span>
+                    <span>- TZS {formatTZS(effectiveDiscount)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-bold text-slate-800">
+                  <span>Total</span>
+                  <span>TZS {formatTZS(total)}</span>
+                </div>
               </div>
             )}
           </div>

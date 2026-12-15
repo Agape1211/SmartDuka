@@ -25,11 +25,20 @@ export async function GET() {
       [shopId]
     ),
     query(
-      `SELECT COALESCE(SUM((si.unit_price - si.unit_cost) * si.quantity), 0) AS profit
-       FROM sale_items si
-       JOIN sales s ON s.id = si.sale_id
-       WHERE s.shop_id = $1
-         AND date_trunc('month', s.created_at) = date_trunc('month', CURRENT_DATE)`,
+      `SELECT GREATEST(
+         COALESCE((
+           SELECT SUM((si.unit_price - si.unit_cost) * si.quantity)
+           FROM sale_items si JOIN sales s ON s.id = si.sale_id
+           WHERE s.shop_id = $1
+             AND date_trunc('month', s.created_at) = date_trunc('month', CURRENT_DATE)
+         ), 0)
+         - COALESCE((
+           SELECT SUM(discount_amount)
+           FROM sales
+           WHERE shop_id = $1
+             AND date_trunc('month', created_at) = date_trunc('month', CURRENT_DATE)
+         ), 0), 0) AS profit`,
+
       [shopId]
     ),
     query(

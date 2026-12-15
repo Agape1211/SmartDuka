@@ -33,7 +33,15 @@ export async function getSalesReport(shopId: string, from: Date, to: Date) {
   const totalsResult = await query(
     `SELECT
        COALESCE(SUM(s.total), 0) AS revenue,
-       COALESCE(SUM((si.unit_price - si.unit_cost) * si.quantity), 0) AS profit,
+       GREATEST(COALESCE((
+         SELECT SUM((si.unit_price - si.unit_cost) * si.quantity)
+         FROM sale_items si JOIN sales s ON s.id = si.sale_id
+         WHERE s.shop_id = $1 AND s.created_at >= $2 AND s.created_at < $3
+       ), 0) - COALESCE((
+         SELECT SUM(discount_amount)
+         FROM sales
+         WHERE shop_id = $1 AND created_at >= $2 AND created_at < $3
+       ), 0), 0) AS profit,
        COUNT(DISTINCT s.id) AS sale_count,
        COALESCE((
          SELECT SUM(GREATEST(s2.total - COALESCE(payment_totals.amount_paid, 0), 0))

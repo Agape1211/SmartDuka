@@ -21,13 +21,24 @@ export async function GET(req: NextRequest) {
          AND s.created_at::date >= CURRENT_DATE - ($2::int - 1)
        GROUP BY s.created_at::date
      ), margins AS (
-       SELECT s.created_at::date AS day,
-              SUM((si.unit_price - si.unit_cost) * si.quantity) AS profit
-       FROM sale_items si
-       JOIN sales s ON s.id = si.sale_id
-       WHERE s.shop_id = $1
-         AND s.created_at::date >= CURRENT_DATE - ($2::int - 1)
-       GROUP BY s.created_at::date
+       SELECT g.day,
+              g.gross_profit - COALESCE(d.discount_amount, 0) AS profit
+       FROM (
+         SELECT s.created_at::date AS day,
+                SUM((si.unit_price - si.unit_cost) * si.quantity) AS gross_profit
+         FROM sale_items si
+         JOIN sales s ON s.id = si.sale_id
+         WHERE s.shop_id = $1
+           AND s.created_at::date >= CURRENT_DATE - ($2::int - 1)
+         GROUP BY s.created_at::date
+       ) g
+       LEFT JOIN (
+         SELECT created_at::date AS day, SUM(discount_amount) AS discount_amount
+         FROM sales
+         WHERE shop_id = $1
+           AND created_at::date >= CURRENT_DATE - ($2::int - 1)
+         GROUP BY created_at::date
+       ) d ON d.day = g.day
      )
      SELECT d::date AS day,
             COALESCE(r.total, 0) AS total,

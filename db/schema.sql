@@ -113,8 +113,11 @@ CREATE TABLE sales (
   payment_status payment_status NOT NULL DEFAULT 'PAID',
   customer_name  TEXT,
   customer_phone TEXT,
+  subtotal       NUMERIC(12,2) NOT NULL DEFAULT 0,
+  discount_amount NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (discount_amount >= 0),
   total          NUMERIC(12,2) NOT NULL DEFAULT 0,
-  created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT sales_discount_not_greater_than_subtotal CHECK (discount_amount <= subtotal)
 );
 CREATE INDEX idx_sales_shop_date ON sales(shop_id, created_at);
 

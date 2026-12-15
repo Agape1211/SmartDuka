@@ -10,6 +10,8 @@ type ReceiptSale = {
   customer_name: string | null;
   customer_phone: string | null;
   payment_status: "PAID" | "CREDIT";
+  subtotal: string;
+  discount_amount: string;
   total: string;
   shop_name: string;
   tagline: string;
@@ -26,7 +28,7 @@ export async function GET(
   const { saleId } = await params;
   const result = await query<ReceiptSale>(
     `SELECT s.id, s.created_at, s.customer_name, s.customer_phone,
-            s.payment_status, s.total, sh.name AS shop_name, sh.tagline,
+            s.payment_status, s.subtotal, s.discount_amount, s.total, sh.name AS shop_name, sh.tagline,
             COALESCE(json_agg(json_build_object(
               'productName', p.name,
               'quantity', si.quantity,
@@ -88,6 +90,13 @@ export async function GET(
 
   doc.moveDown(0.4);
   doc.moveTo(columns.item, doc.y).lineTo(columns.item + tableWidth, doc.y).strokeColor("#cbd5e1").stroke();
+  doc.moveDown(0.6);
+  doc.font("Helvetica").fontSize(10).fillColor("#475569");
+  doc.text(`Subtotal  TZS ${formatTZS(sale.subtotal)}`, columns.item, doc.y, { width: tableWidth, align: "right" });
+  if (Number(sale.discount_amount) > 0) {
+    doc.moveDown(0.4);
+    doc.text(`Discount  - TZS ${formatTZS(sale.discount_amount)}`, columns.item, doc.y, { width: tableWidth, align: "right" });
+  }
   doc.moveDown(0.6);
   doc.font("Helvetica-Bold").fontSize(12).fillColor("#0f172a");
   doc.text(`TOTAL  TZS ${formatTZS(sale.total)}`, columns.item, doc.y, { width: tableWidth, align: "right" });
