@@ -11,7 +11,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const article = articles.find((item) => item.slug === slug);
   if (!article) return {};
-  return createPageMetadata(article.metaTitle, article.description, `/blog/${article.slug}`);
+  const metadata = createPageMetadata(article.metaTitle, article.description, `/blog/${article.slug}`);
+  return {
+    ...metadata,
+    openGraph: {
+      ...metadata.openGraph,
+      type: "article",
+      publishedTime: article.published,
+      modifiedTime: article.published,
+      authors: ["DukaSmart editorial team"],
+      section: article.category,
+      tags: [...new Set(article.sections.map((section) => section.heading))],
+    },
+  };
 }
 
 export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {

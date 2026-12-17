@@ -91,22 +91,45 @@ export function ArticlePage({ article }: { article: Article }) {
   const crumbs = [{ label: "Home", href: "/" }, { label: "Knowledge hub", href: "/blog" }, { label: article.title, href: `/blog/${article.slug}` }];
   const structuredData = {
     "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.title,
-    description: article.description,
-    datePublished: article.published,
-    dateModified: article.published,
-    author: { "@type": "Organization", name: "DukaSmart", url: new URL("/about", siteOrigin).toString() },
-    publisher: {
-      "@type": "Organization",
-      name: "DukaSmart",
-      url: siteOrigin,
-      logo: {
-        "@type": "ImageObject",
-        url: new URL("/dukasmart.png", siteOrigin).toString(),
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: crumbs.map((item, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: item.label,
+          item: new URL(item.href, siteOrigin).toString(),
+        })),
       },
-    },
-    mainEntityOfPage: new URL(`/blog/${article.slug}`, siteOrigin).toString(),
+      {
+        "@type": "Article",
+        headline: article.title,
+        description: article.description,
+        datePublished: article.published,
+        dateModified: article.published,
+        inLanguage: "en-TZ",
+        author: { "@type": "Organization", name: "DukaSmart", url: new URL("/about", siteOrigin).toString() },
+        publisher: {
+          "@type": "Organization",
+          name: "DukaSmart",
+          url: siteOrigin,
+          logo: {
+            "@type": "ImageObject",
+            url: new URL("/dukasmart.png", siteOrigin).toString(),
+          },
+        },
+        mainEntityOfPage: new URL(`/blog/${article.slug}`, siteOrigin).toString(),
+        image: new URL("/opengraph-image", siteOrigin).toString(),
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: article.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      },
+    ],
   };
   return (
     <>
@@ -116,6 +139,10 @@ export function ArticlePage({ article }: { article: Article }) {
         <Breadcrumbs items={crumbs} />
         <article className="space-y-9 text-slate-700">
           <p className="text-sm text-slate-500">DukaSmart editorial team · <time dateTime={article.published}>{new Date(`${article.published}T12:00:00Z`).toLocaleDateString("en-TZ", { day: "numeric", month: "long", year: "numeric" })}</time></p>
+          <aside className="rounded-xl border border-teal-200 bg-teal-50 px-5 py-4" aria-label="Quick answer">
+            <p className="font-bold text-brand-dark">Quick answer</p>
+            <p className="mt-2 leading-7 text-slate-700">{article.description}</p>
+          </aside>
           {article.sections.map((sectionItem) => <section key={sectionItem.heading}><h2 className="text-2xl font-bold text-slate-950">{sectionItem.heading}</h2><p className="mt-3 leading-8">{sectionItem.body}</p></section>)}
           <section>
             <h2 className="text-2xl font-bold text-slate-950">Questions readers ask</h2>
